@@ -1,0 +1,4 @@
+shudan_advanced_output/
+__pycache__/
+*.pyc
+.DS_Store
