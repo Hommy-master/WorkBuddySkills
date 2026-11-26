@@ -37,8 +37,7 @@ disable: false
 - 全片叠加「金粉闪闪」特效；
 - 输出 `draft_url`，可在剪映中打开、继续修改或导出。
 
-本技能是扣子工作流 **JCAIGC_ShuDanAnHei_493（书单视频-铅笔画风格）** 的 Python 复刻版。原始工作流文件保留在
-[Workflow-JCAIGC_ShuDanAnHei_493-draft-5931/](Workflow-JCAIGC_ShuDanAnHei_493-draft-5931/)，
+本技能是扣子工作流 **JCAIGC_ShuDanAnHei_493（书单视频-铅笔画风格）** 的 Python 复刻版，
 逐节点对照见 [references/workflow-mapping.md](references/workflow-mapping.md)。
 
 ---

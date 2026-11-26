@@ -1,7 +1,7 @@
 # 与原始扣子工作流的逐节点对照
 
-原始工作流：`Workflow-JCAIGC_ShuDanAnHei_493-draft-5931/workflow/JCAIGC_ShuDanAnHei_493-draft.yaml`
-（名称 `JCAIGC_ShuDanAnHei_493`，描述「书单视频-铅笔画风格」）。
+原始工作流：扣子工作流 `JCAIGC_ShuDanAnHei_493`（描述「书单视频-铅笔画风格」，
+草稿名 `JCAIGC_ShuDanAnHei_493-draft`）。
 
 本技能把它拆成四个可续跑的 Python 阶段。下表的「实现」列对应脚本里的函数或接口。
 

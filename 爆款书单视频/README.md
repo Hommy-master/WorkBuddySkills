@@ -41,11 +41,8 @@ python3 scripts/run_workflow.py --book '人性的弱点' --author '卡耐基' \
 │   ├── billing.md                   # 计费
 │   ├── voice-options.md             # 音色
 │   └── troubleshooting.md           # 排错
-├── tests/
-│   └── test_common.py               # 不联网的单元测试
-└── Workflow-JCAIGC_ShuDanAnHei_493-draft-5931/
-    ├── MANIFEST.yml
-    └── workflow/JCAIGC_ShuDanAnHei_493-draft.yaml
+└── tests/
+    └── test_common.py               # 不联网的单元测试
 ```
 
 ## 环境
