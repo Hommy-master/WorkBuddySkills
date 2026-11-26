@@ -1,0 +1,7 @@
+# 运行产物（图片、音频、草稿状态、汇总）
+booklist_output/
+# Python 缓存
+__pycache__/
+*.pyc
+# 系统文件
+.DS_Store
