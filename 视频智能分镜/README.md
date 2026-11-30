@@ -60,6 +60,15 @@ python3 -m unittest discover -s tests
 测试需要 ffmpeg + PySceneDetect；缺少依赖时集成测试会自动跳过，
 单元测试仍会运行。
 
+## 打包
+
+```bash
+bash zipit.sh
+```
+
+生成 `VideoSceneSplit.zip`（解压后顶层目录为 `VideoSceneSplit/`），
+自动排除 `.venv`、输出目录、缓存与脚本自身。
+
 ## 许可
 
 MIT。PySceneDetect 为 BSD-3-Clause，FFmpeg 遵循其自身 LGPL/GPL 许可。

@@ -3,3 +3,4 @@ video_scene_split_output/
 __pycache__/
 *.pyc
 .DS_Store
+VideoSceneSplit.zip

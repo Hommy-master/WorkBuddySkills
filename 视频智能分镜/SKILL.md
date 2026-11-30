@@ -342,6 +342,21 @@ scenedetect -i "<video>" \
 
 ---
 
+## 打包分发
+
+在技能目录执行：
+
+```bash
+bash zipit.sh
+```
+
+生成 `VideoSceneSplit.zip`（解压后顶层目录为 `VideoSceneSplit/`）。
+压缩包自动排除 `.venv/`、`video_scene_split_output/`、`__pycache__/`、
+`*.pyc`、`.DS_Store`、`.gitignore`、`zipit.sh` 本身以及生成的 zip，
+可直接分发或上传。
+
+---
+
 ## 参考文件
 
 | 文件 | 内容 |
