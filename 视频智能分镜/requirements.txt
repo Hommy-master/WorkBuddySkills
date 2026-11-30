@@ -1,0 +1,6 @@
+# 视频智能分镜的 Python 依赖（仅首次安装时需要联网）。
+# 运行时完全本地、离线，不需要 API Key。
+#
+# PySceneDetect 0.6.x 是参考仓库 SceneDetect 使用的命令行接口版本；
+# [opencv] 额外安装 opencv-python，用于视频解码。
+scenedetect[opencv]>=0.6.7,<0.7

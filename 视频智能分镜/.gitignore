@@ -1,0 +1,5 @@
+video_scene_split_output/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
