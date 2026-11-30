@@ -1,5 +1,5 @@
 ---
-name: video-scene-split
+name: video-shot-splitter
 description: >-
   输入一个本地短视频，自动按镜头切换点切分成多个视频片段，并输出每个镜头的
   起止时间、帧号、时长与文件大小。完全本地、免费、开源，不需要 API Key，
@@ -23,13 +23,13 @@ description_en: >-
   runtime. Detection/splitting parameters match the open-source SceneDetect
   service (detect-content, threshold default 27, min-scene-len 2 frames).
   Sensitivity is tunable via --threshold (lower = more sensitive). Triggers:
-  video scene split, shot detection, scene detection, split video by scene,
-  short-video storyboard, shot boundary detection.
-slug: video-scene-split
-version: 1.1.0
+  video shot splitter, video scene split, shot detection, scene detection,
+  split video by scene, short-video storyboard, shot boundary detection.
+slug: video-shot-splitter
+version: 1.2.0
 displayName: 视频智能分镜
 display_name: 视频智能分镜
-display_name_en: Video Scene Split
+display_name_en: Video Shot Splitter
 summary: 输入一个本地短视频，用 PySceneDetect + FFmpeg 按镜头切分，输出每个镜头的片段与时间轴；完全本地、免费、无 API Key、运行时不联网，参数与开源 SceneDetect 一致。
 tags:
   - 视频分镜
@@ -394,7 +394,7 @@ scenedetect -i "<video>" \
 bash zipit.sh
 ```
 
-生成 `VideoSceneSplit.zip`（解压后顶层目录为 `VideoSceneSplit/`）。
+生成 `VideoShotSplitter.zip`（解压后顶层目录为 `VideoShotSplitter/`）。
 压缩包自动排除 `.venv/`、`video_scene_split_output/`、`__pycache__/`、
 `*.pyc`、`.DS_Store`、`.gitignore`、`zipit.sh` 本身以及生成的 zip，
 可直接分发或上传。

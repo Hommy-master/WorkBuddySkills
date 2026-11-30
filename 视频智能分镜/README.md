@@ -71,7 +71,7 @@ python3 -m unittest discover -s tests
 bash zipit.sh
 ```
 
-生成 `VideoSceneSplit.zip`（解压后顶层目录为 `VideoSceneSplit/`），
+生成 `VideoShotSplitter.zip`（解压后顶层目录为 `VideoShotSplitter/`），
 自动排除 `.venv`、输出目录、缓存与脚本自身。
 
 ## 许可
