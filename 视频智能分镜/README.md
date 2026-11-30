@@ -6,6 +6,8 @@
 - 输入一个本地短视频，按镜头切换点切成多个 MP4；
 - 输出每个镜头的起止时间、帧号、时长与文件大小；
 - 灵敏度可调：`--threshold` 默认 27，值越小越灵敏（范围 1～254）；
+- 执行完成后会打印**本次使用的灵敏度**和调整建议：切点太少就调小、
+  切点太碎就调大，修改后重跑即可；
 - 检测与切分参数与参考项目一致：
   `detect-content --threshold 27 --min-scene-len 2 split-video`；
 - **免费、开源、无 API Key、不上传视频、运行时不联网**；
@@ -43,6 +45,9 @@ scenes.csv
 scenes.json
 summary.json
 ```
+
+`scenes.json`、`summary.json` 和 `--json` 输出都会带上本次的
+`sensitivity`（threshold、是否默认值、建议的调整值），方便程序读取。
 
 ## 文档
 

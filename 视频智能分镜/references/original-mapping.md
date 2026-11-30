@@ -93,7 +93,7 @@ scenedetect -i <video> \
 | 输出目录 | 固定 `output/video` | 默认 `./video_scene_split_output/<视频名>/` | 避免同名视频互相覆盖 |
 | 旧文件 | glob 可能混入旧结果 | 运行前清理同目录下本技能生成的片段与清单 | 结果更可预测 |
 | 场景排序 | 字符串排序 | 按场景编号数值排序 | 超过 999 个场景时顺序仍正确 |
-| 元数据 | 无 | 额外输出 `scenes.csv` / `scenes.json` / `summary.json` | 方便后续剪辑/自动化 |
+| 元数据 | 无 | 额外输出 `scenes.csv` / `scenes.json` / `summary.json`，并给出 `sensitivity` 灵敏度回执与调整建议 | 方便后续剪辑/自动化与参数调优 |
 | 超时 | `EXEC_TIMEOUT = 180` | `--timeout` 默认 180，`0` 可关闭 | 长视频可手动放宽 |
 | 视频大小 | 下载上限 200MB | 不限制 | 本地文件无需下载上限 |
 | 进度输出 | 日志 | stderr | 保证 `--json` 的 stdout 干净 |

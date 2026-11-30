@@ -177,6 +177,12 @@ class IntegrationTest(unittest.TestCase):
         self.assertEqual(data["scene_count"], 3)
         self.assertEqual(data["threshold"], 27)
         self.assertEqual(data["min_scene_len_frames"], 2)
+        self.assertEqual(data["sensitivity"]["threshold"], 27)
+        self.assertTrue(data["sensitivity"]["is_default"])
+        self.assertEqual(data["sensitivity"]["more_sensitive_threshold"], 18)
+        self.assertEqual(data["sensitivity"]["less_sensitive_threshold"], 35)
+        self.assertIn("当前灵敏度", data["sensitivity"]["summary"])
+        self.assertIn("threshold=27", data["sensitivity"]["summary"])
         self.assertEqual(len(data["scene_list"]), 3)
         for path in data["scene_list"]:
             self.assertTrue(Path(path).is_file())
@@ -186,6 +192,10 @@ class IntegrationTest(unittest.TestCase):
         self.assertAlmostEqual(data["scenes"][0]["duration"], 3.0, places=2)
         self.assertTrue(Path(data["scenes_json"]).is_file())
         self.assertTrue(Path(data["summary_json"]).is_file())
+        scenes_doc = json.loads(
+            Path(data["scenes_json"]).read_text(encoding="utf-8")
+        )
+        self.assertEqual(scenes_doc["sensitivity"]["threshold"], 27)
 
     def test_outputs_match_reference_command(self):
         """核心验证：除额外的 list-scenes 外，产物与参考命令逐字节一致。"""
@@ -234,6 +244,22 @@ class IntegrationTest(unittest.TestCase):
                 msg=f"{reference_file.name} 与参考命令输出不一致",
             )
 
+    def test_human_report_shows_sensitivity_and_adjustment_hint(self):
+        output = self.base / "out_human"
+        completed = run_script(str(self.video), "--output", str(output))
+        self.assertEqual(
+            completed.returncode,
+            0,
+            msg=f"{completed.stdout}\n{completed.stderr}",
+        )
+        self.assertIn("当前灵敏度", completed.stdout)
+        self.assertIn("threshold=27", completed.stdout)
+        self.assertIn("默认值", completed.stdout)
+        self.assertIn("切点太少", completed.stdout)
+        self.assertIn("切点太碎", completed.stdout)
+        self.assertIn("--threshold 18", completed.stdout)
+        self.assertIn("--threshold 35", completed.stdout)
+
     def test_high_threshold_returns_one_scene(self):
         output = self.base / "out_high"
         completed = run_script(
@@ -250,6 +276,10 @@ class IntegrationTest(unittest.TestCase):
         payload = json.loads(completed.stdout)
         self.assertEqual(payload["data"]["scene_count"], 1)
         self.assertTrue(payload["data"]["warnings"])
+        sensitivity = payload["data"]["sensitivity"]
+        self.assertEqual(sensitivity["threshold"], 254)
+        self.assertFalse(sensitivity["is_default"])
+        self.assertIsNone(sensitivity["less_sensitive_threshold"])
 
     def test_single_scene_video(self):
         video = self.base / "single.mp4"

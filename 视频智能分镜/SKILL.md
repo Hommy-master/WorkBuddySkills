@@ -26,7 +26,7 @@ description_en: >-
   video scene split, shot detection, scene detection, split video by scene,
   short-video storyboard, shot boundary detection.
 slug: video-scene-split
-version: 1.0.0
+version: 1.1.0
 displayName: 视频智能分镜
 display_name: 视频智能分镜
 display_name_en: Video Scene Split
@@ -91,6 +91,9 @@ disable: false
 9. **脚本只用 Python 标准库**：`scripts/*.py` 不依赖 pip 包；
    真正的检测/切分由技能 `.venv` 里的 PySceneDetect CLI 完成。
    Python 需要 3.9 或更高版本。
+10. **交付时必须报告本次灵敏度**：明确写出 `threshold=X`（默认值还是自定义，
+    值越小越灵敏），并告诉用户：切点太少就调小 threshold，切点太碎就调大
+    threshold；修改后重新运行同一命令即可。
 
 ---
 
@@ -170,6 +173,17 @@ video_scene_split_output/我的视频/
   "detector": "detect-content",
   "threshold": 27,
   "min_scene_len_frames": 2,
+  "sensitivity": {
+    "threshold": 27,
+    "default": 27,
+    "is_default": true,
+    "range": [1, 254],
+    "lower_is_more_sensitive": true,
+    "more_sensitive_threshold": 18,
+    "less_sensitive_threshold": 35,
+    "summary": "当前灵敏度：threshold=27（默认值；值越小越灵敏）",
+    "hint": "切点太少（镜头被合并）时调小 threshold；切点太碎（误切太多）时调大 threshold。"
+  },
   "scene_count": 3,
   "video": {
     "duration": 9.0,
@@ -198,8 +212,9 @@ video_scene_split_output/我的视频/
 ### `summary.json`
 
 包含 `code`、`message`、`input`、`output_dir`、`threshold`、
-`min_scene_len_frames`、`scene_list`、`command`、`elapsed_seconds`、
-`scenedetect_version`、`ffmpeg`、`video`、`warnings` 等字段。
+`min_scene_len_frames`、`sensitivity`、`scene_list`、`command`、
+`elapsed_seconds`、`scenedetect_version`、`ffmpeg`、`video`、`warnings`
+等字段。`sensitivity` 与 `scenes.json` 中的结构相同。
 
 ### `--json` 输出
 
@@ -219,6 +234,17 @@ video_scene_split_output/我的视频/
     "output_dir": "/abs/path/我的视频",
     "threshold": 27,
     "min_scene_len_frames": 2,
+    "sensitivity": {
+      "threshold": 27,
+      "default": 27,
+      "is_default": true,
+      "range": [1, 254],
+      "lower_is_more_sensitive": true,
+      "more_sensitive_threshold": 18,
+      "less_sensitive_threshold": 35,
+      "summary": "当前灵敏度：threshold=27（默认值；值越小越灵敏）",
+      "hint": "切点太少（镜头被合并）时调小 threshold；切点太碎（误切太多）时调大 threshold。"
+    },
     "scenes": [
       {
         "scene_number": 1,
@@ -256,6 +282,20 @@ video_scene_split_output/我的视频/
 
 `min-scene-len` 固定为 `2`（帧），与参考命令一致；它**不是** 2 秒，
 所以不会因为“镜头太短”而主动合并镜头。30fps 下 2 帧约 0.067 秒。
+
+每次执行完成后，脚本都会打印：
+
+```text
+当前灵敏度：threshold=27（默认值；值越小越灵敏）
+...
+💡 切分不准确时，可调整灵敏度后重新运行：
+   切点太少（镜头被合并）→ 调小 threshold，例如 --threshold 18
+   切点太碎（误切太多）→ 调大 threshold，例如 --threshold 35
+   修改 --threshold 后重新运行同一命令即可。
+```
+
+`--json` 的 `data.sensitivity`、`scenes.json` 与 `summary.json` 也包含
+`threshold`、`is_default` 和建议的调整值，便于自动化读取。
 
 ---
 
@@ -320,11 +360,15 @@ scenedetect -i "<video>" \
 完成后向用户报告：
 
 1. **镜头数量**与**切点时间**（例如 `00:00:03.000、00:00:06.000`）；
-2. **输出目录**与每个片段文件名；必要时列出每个镜头的起止时间与时长；
-3. 使用的**参数**：`threshold`、`min-scene-len=2 帧`；
-4. **警告**：例如只检测到 1 个镜头（建议降低 threshold）、超时风险；
-5. 明确说明：**所有处理都在本机完成，视频没有上传**；
-   如需调整切点，重新运行并改 `--threshold` 即可。
+2. **本次灵敏度**：`threshold=X`（默认值还是自定义；值越小越灵敏）；
+   如果切分不准确，明确提示：
+   - 切点太少（镜头被合并）→ 调小 `--threshold`（例如 18）；
+   - 切点太碎（误切太多）→ 调大 `--threshold`（例如 35）；
+   - 修改后重新运行同一命令即可；
+3. **输出目录**与每个片段文件名；必要时列出每个镜头的起止时间与时长；
+4. 其他参数：`min-scene-len=2 帧`；
+5. **警告**：例如只检测到 1 个镜头、平均镜头过短、超时风险；
+6. 明确说明：**所有处理都在本机完成，视频没有上传**。
 
 如果用户想要的是“按镜头文本描述/分镜脚本”，本技能不生成文字描述，
 应在交付时说明它只做镜头切割。

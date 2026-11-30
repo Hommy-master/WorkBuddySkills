@@ -37,6 +37,7 @@ try:
         SUMMARY_JSON_NAME,
         SceneSplitError,
         build_scene_records,
+        build_sensitivity_info,
         find_ffprobe,
         find_scenedetect,
         format_seconds,
@@ -62,6 +63,7 @@ except ImportError:  # pragma: no cover - 仅用于非常规导入场景
         SUMMARY_JSON_NAME,
         SceneSplitError,
         build_scene_records,
+        build_sensitivity_info,
         find_ffprobe,
         find_scenedetect,
         format_seconds,
@@ -248,17 +250,19 @@ def print_human_report(result: Dict[str, Any]) -> None:
     files = result["files"]
     video_info = result["video"]
 
+    sensitivity = result["sensitivity"]
     print(
         f"✅ 分镜完成：{len(files)} 个镜头，用时 "
         f"{result['elapsed_seconds']:.2f} 秒"
     )
+    print(sensitivity["summary"])
     print()
 
     description = _video_description(video_info)
     suffix = f"（{description}）" if description else ""
     print(f"输入视频：{result['video_path']}{suffix}")
     print(
-        f"检测参数：threshold={result['threshold']}（越小越灵敏），"
+        f"检测参数：detect-content，"
         f"min-scene-len={MIN_SCENE_LEN} 帧（与参考命令一致）"
     )
     print(f"输出目录：{result['output_dir']}")
@@ -307,6 +311,24 @@ def print_human_report(result: Dict[str, Any]) -> None:
         for warning in result["warnings"]:
             print(f"⚠️  {warning}")
 
+    print()
+    print("💡 切分不准确时，可调整灵敏度后重新运行：")
+    more_sensitive = sensitivity.get("more_sensitive_threshold")
+    less_sensitive = sensitivity.get("less_sensitive_threshold")
+    if more_sensitive is not None:
+        print(
+            "   切点太少（镜头被合并）→ 调小 threshold，"
+            f"例如 --threshold {more_sensitive}"
+        )
+    if less_sensitive is not None:
+        print(
+            "   切点太碎（误切太多）→ 调大 threshold，"
+            f"例如 --threshold {less_sensitive}"
+        )
+    if more_sensitive is None and less_sensitive is None:
+        print("   当前 threshold 已在可选范围边界。")
+    print("   修改 --threshold 后重新运行同一命令即可。")
+
 
 def _error_summary(
     output_dir: Optional[Path],
@@ -333,6 +355,7 @@ def _error_summary(
 def run(args: argparse.Namespace) -> Dict[str, Any]:
     video_path = resolve_video_path(args.video)
     validate_threshold(args.threshold)
+    sensitivity = build_sensitivity_info(args.threshold)
     if args.timeout < 0:
         raise SceneSplitError(
             CODE_PARAM_VALIDATION_FAILED,
@@ -393,10 +416,31 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
     warnings.extend(record_warnings)
 
     if len(split_result["files"]) == 1:
-        warnings.append(
-            "只检测到 1 个镜头。若视频中确实存在镜头切换，"
-            "可降低 --threshold（例如 18 或 15）后重试。"
-        )
+        suggestion = sensitivity.get("more_sensitive_threshold")
+        if suggestion is not None:
+            warnings.append(
+                "只检测到 1 个镜头。若视频中确实存在镜头切换，"
+                f"可调小 --threshold（例如 {suggestion}）后重试。"
+            )
+        else:
+            warnings.append(
+                "只检测到 1 个镜头，且 threshold 已是可选范围最灵敏的 1。"
+                "视频可能本身没有明显镜头切换。"
+            )
+
+    durations = [
+        record["duration"]
+        for record in records
+        if record.get("duration") is not None
+    ]
+    if len(durations) >= 3:
+        average_duration = sum(durations) / len(durations)
+        less_sensitive = sensitivity.get("less_sensitive_threshold")
+        if average_duration < 0.5 and less_sensitive is not None:
+            warnings.append(
+                f"平均每个镜头约 {average_duration:.2f} 秒，切分可能偏碎；"
+                f"如不需要这么细，可调大 --threshold（例如 {less_sensitive}）。"
+            )
 
     scenes_json_path = output_dir / SCENE_JSON_NAME
     summary_json_path = output_dir / SUMMARY_JSON_NAME
@@ -406,6 +450,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         "detector": "detect-content",
         "threshold": args.threshold,
         "min_scene_len_frames": int(MIN_SCENE_LEN),
+        "sensitivity": sensitivity,
         "scene_count": len(records),
         "video": video_info,
         "scenes": records,
@@ -421,6 +466,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         "detector": "detect-content",
         "threshold": args.threshold,
         "min_scene_len_frames": int(MIN_SCENE_LEN),
+        "sensitivity": sensitivity,
         "scene_count": len(records),
         "scene_list": [str(path) for path in split_result["files"]],
         "scenes_csv": str(csv_path) if csv_path.is_file() else None,
@@ -443,6 +489,7 @@ def run(args: argparse.Namespace) -> Dict[str, Any]:
         "video_path": video_path,
         "output_dir": output_dir,
         "threshold": args.threshold,
+        "sensitivity": sensitivity,
         "elapsed_seconds": split_result["elapsed_seconds"],
         "scenes_csv": str(csv_path) if csv_path.is_file() else None,
         "scenes_json": str(scenes_json_path),
@@ -463,6 +510,7 @@ def run_json(args: argparse.Namespace) -> Dict[str, Any]:
             "output_dir": str(result["output_dir"]),
             "threshold": result["threshold"],
             "min_scene_len_frames": int(MIN_SCENE_LEN),
+            "sensitivity": result["sensitivity"],
             "scenes": result["records"],
             "scenes_csv": result["scenes_csv"],
             "scenes_json": result["scenes_json"],

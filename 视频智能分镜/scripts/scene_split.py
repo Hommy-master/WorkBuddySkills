@@ -58,7 +58,7 @@ CODE_VIDEO_SCENE_SPLIT_FAILED = 2001
 CODE_INTERNAL_SERVER_ERROR = 9998
 CODE_UNKNOWN_ERROR = 9999
 
-SKILL_VERSION = "1.0.0"
+SKILL_VERSION = "1.1.0"
 
 
 class SceneSplitError(Exception):
@@ -431,6 +431,34 @@ def validate_threshold(threshold: int) -> None:
             f"threshold 必须是 {MIN_THRESHOLD}～{MAX_THRESHOLD} 之间的整数"
             f"（默认 {DEFAULT_THRESHOLD}，值越小越灵敏），当前为 {threshold!r}",
         )
+
+
+def build_sensitivity_info(threshold: int) -> Dict[str, Any]:
+    """返回本次使用的灵敏度参数与调整建议，供报告和 JSON 使用。"""
+    more_sensitive = (
+        max(MIN_THRESHOLD, threshold - 9) if threshold > MIN_THRESHOLD else None
+    )
+    less_sensitive = (
+        min(MAX_THRESHOLD, threshold + 8) if threshold < MAX_THRESHOLD else None
+    )
+    source = "默认值" if threshold == DEFAULT_THRESHOLD else "自定义"
+    return {
+        "threshold": threshold,
+        "default": DEFAULT_THRESHOLD,
+        "is_default": threshold == DEFAULT_THRESHOLD,
+        "range": [MIN_THRESHOLD, MAX_THRESHOLD],
+        "lower_is_more_sensitive": True,
+        "more_sensitive_threshold": more_sensitive,
+        "less_sensitive_threshold": less_sensitive,
+        "summary": (
+            f"当前灵敏度：threshold={threshold}"
+            f"（{source}；值越小越灵敏）"
+        ),
+        "hint": (
+            "切点太少（镜头被合并）时调小 threshold；"
+            "切点太碎（误切太多）时调大 threshold。"
+        ),
+    }
 
 
 def split_scenes(
